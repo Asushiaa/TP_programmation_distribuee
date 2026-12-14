@@ -1,7 +1,6 @@
-
 from flask import Flask, jsonify, request
 
-from service.cat_service import CatService
+from service.cat_service import CatService, VALID_STATUSES
 
 app = Flask(__name__)
 
@@ -14,15 +13,15 @@ def health_check():
     return jsonify({"message": "Cats service is running"}), 200
 
 
-# Récupérer les chats disponibles
+# Récupérer les chats (tous, ou filtrés par ?status=)
 @app.route("/cats", methods=["GET"])
 def get_cats():
-    cats = cat_service.get_all_cats()
-    available_cats = [
-        cat for cat in cats
-        if cat["status"] == "available"
-    ]
-    return jsonify(available_cats), 200
+    status = request.args.get("status")
+
+    if status is not None and status not in VALID_STATUSES:
+        return jsonify({"message": "status must be available or adopted"}), 400
+
+    return jsonify(cat_service.get_all_cats(status)), 200
 
 
 # Récupérer un chat par son identifiant
@@ -53,21 +52,19 @@ def adopt_or_release_cat(cat_id):
 
     if action == "adopt":
         if cat["status"] == "adopted":
-            return jsonify({"message": "Cat is already adopted"}), 400
+            return jsonify({"message": "Cat is already adopted"}), 409
 
-        cat_service.update_cat_status(cat_id, "adopted")
-        return jsonify({"message": "Cat adopted successfully"}), 200
+        updated = cat_service.update_cat_status(cat_id, "adopted")
+        return jsonify({"message": "Cat adopted successfully", "cat": updated}), 200
 
     if action == "release":
         if cat["status"] == "available":
-            return jsonify({"message": "Cat is already available"}), 400
+            return jsonify({"message": "Cat is already available"}), 409
 
-        cat_service.update_cat_status(cat_id, "available")
-        return jsonify({"message": "Cat is available again"}), 200
+        updated = cat_service.update_cat_status(cat_id, "available")
+        return jsonify({"message": "Cat is available again", "cat": updated}), 200
 
-    return jsonify({
-        "message": "action must be adopt or release"
-    }), 400
+    return jsonify({"message": "action must be adopt or release"}), 400
 
 
 if __name__ == "__main__":
