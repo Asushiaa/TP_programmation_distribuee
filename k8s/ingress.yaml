@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: refuge-gateway
+  namespace: refuge
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /cats
+            pathType: Prefix
+            backend:
+              service:
+                name: cats-service
+                port:
+                  number: 5000
