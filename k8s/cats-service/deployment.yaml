@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cats-service
+  namespace: refuge
+  labels:
+    app: cats-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cats-service
+  template:
+    metadata:
+      labels:
+        app: cats-service
+    spec:
+      containers:
+        - name: cats-service
+          image: dinakerk/cats-service:0.2.0
+          ports:
+            - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
