@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adoption-service
+  namespace: refuge
+  labels:
+    app: adoption-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: adoption-service
+  template:
+    metadata:
+      labels:
+        app: adoption-service
+    spec:
+      containers:
+        - name: adoption-service
+          image: dinakerk/adoption-service:0.1.0
+          ports:
+            - containerPort: 5001
+          env:
+            - name: CATS_SERVICE_URL
+              value: "http://cats-service:5000"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5001
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5001
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

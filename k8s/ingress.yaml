@@ -15,3 +15,10 @@ spec:
                 name: cats-service
                 port:
                   number: 5000
+          - path: /adoptions
+            pathType: Prefix
+            backend:
+              service:
+                name: adoption-service
+                port:
+                  number: 5001
