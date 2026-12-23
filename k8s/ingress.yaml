@@ -22,3 +22,10 @@ spec:
                 name: adoption-service
                 port:
                   number: 5001
+          - path: /notifications
+            pathType: Prefix
+            backend:
+              service:
+                name: notification-service
+                port:
+                  number: 5002
