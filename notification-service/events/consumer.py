@@ -34,7 +34,7 @@ def _process(client, notification_service, messages):
             try:
                 event = json.loads(fields["payload"])
                 notification_service.handle_event(event)
-            except (KeyError, ValueError) as error:
+            except Exception as error:
                 print(f"[events] événement illisible {message_id} : {error}", flush=True)
             client.xack(STREAM_NAME, GROUP_NAME, message_id)
 
