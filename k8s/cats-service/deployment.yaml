@@ -17,9 +17,15 @@ spec:
     spec:
       containers:
         - name: cats-service
-          image: dinakerk/cats-service:0.2.0
+          image: dinakerk/cats-service:0.3.0
           ports:
             - containerPort: 5000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: DATABASE_URL
           readinessProbe:
             httpGet:
               path: /
