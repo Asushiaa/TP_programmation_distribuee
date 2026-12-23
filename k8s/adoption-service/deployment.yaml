@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,20 +18,29 @@ spec:
     spec:
       containers:
         - name: adoption-service
-          image: dinakerk/adoption-service:0.1.0
+          image: dinakerk/adoption-service:0.2.0
+          imagePullPolicy: Always
           ports:
             - containerPort: 5001
           env:
             - name: CATS_SERVICE_URL
               value: "http://cats-service:5000"
+            - name: REDIS_HOST
+              value: "redis"
+            - name: REDIS_PORT
+              value: "6379"
           readinessProbe:
             httpGet:
               path: /
               port: 5001
+            initialDelaySeconds: 5
+            periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /
               port: 5001
+            initialDelaySeconds: 10
+            periodSeconds: 10
           resources:
             requests:
               cpu: 50m

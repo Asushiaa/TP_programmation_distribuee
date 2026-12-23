@@ -29,6 +29,17 @@ def _get_client():
 
 
 def publish_event(event_type, adoption_request):
+    data = {
+        "adoption_id": adoption_request.id,
+        "cat_id": adoption_request.cat_id,
+        "cat_name": adoption_request.cat_name,
+        "applicant_name": adoption_request.applicant_name,
+        "applicant_email": adoption_request.applicant_email,
+    }
+
+    if event_type in ("adoption.approved", "adoption.rejected"):
+        data["decided_at"] = adoption_request.decided_at
+
     event = {
         "event_id": str(uuid.uuid4()),
         "event_type": event_type,
@@ -37,13 +48,7 @@ def publish_event(event_type, adoption_request):
             "%Y-%m-%dT%H:%M:%SZ"
         ),
         "producer": "adoption-service",
-        "data": {
-            "adoption_id": adoption_request.id,
-            "cat_id": adoption_request.cat_id,
-            "cat_name": adoption_request.cat_name,
-            "applicant_name": adoption_request.applicant_name,
-            "applicant_email": adoption_request.applicant_email,
-        },
+        "data": data,
     }
 
     try:
