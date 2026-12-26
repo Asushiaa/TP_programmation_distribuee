@@ -1,7 +1,7 @@
 from clients import cats_client
 from entity.adoption_request import AdoptionRequest, now_iso
 from events.publisher import publish_event
-from repository.adoption_repository import AdoptionRepository
+from repository.adoption_repository import create_repository
 
 VALID_STATUSES = ("pending", "approved", "rejected")
 
@@ -24,13 +24,13 @@ class UnavailableError(Exception):
 
 class AdoptionService:
     def __init__(self, repository=None):
-        self.repository = repository or AdoptionRepository()
+        self.repository = repository or create_repository()
 
     def create_request(self, data):
         cat_id = data.get("cat_id")
         applicant_name = data.get("applicant_name")
         applicant_email = data.get("applicant_email")
-        message = data.get("message", "")
+        message = str(data.get("message") or "")
 
         if not isinstance(cat_id, int) or isinstance(cat_id, bool):
             raise ValidationError("cat_id must be an integer")
@@ -50,14 +50,13 @@ class AdoptionService:
             raise ConflictError("Cat is not available")
 
         adoption_request = AdoptionRequest(
-            self.repository.new_id(), cat_id, cat["name"],
+            None, cat_id, cat["name"],
             applicant_name.strip(), applicant_email.strip(), message,
         )
         self.repository.add(adoption_request)
         publish_event("adoption.requested", adoption_request)
         return adoption_request.to_dict()
 
-    
     def get_requests(self, status=None, cat_id=None):
         if status is not None and status not in VALID_STATUSES:
             raise ValidationError("status must be pending, approved or rejected")
@@ -88,6 +87,7 @@ class AdoptionService:
 
         adoption_request.status = "approved"
         adoption_request.decided_at = now_iso()
+        self.repository.update(adoption_request)
         publish_event("adoption.approved", adoption_request)
         return adoption_request.to_dict()
 
@@ -95,6 +95,7 @@ class AdoptionService:
         adoption_request = self._get_pending(request_id)
         adoption_request.status = "rejected"
         adoption_request.decided_at = now_iso()
+        self.repository.update(adoption_request)
         publish_event("adoption.rejected", adoption_request)
         return adoption_request.to_dict()
 
