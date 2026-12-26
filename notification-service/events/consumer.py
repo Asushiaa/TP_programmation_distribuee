@@ -8,7 +8,7 @@ import redis
 
 STREAM_NAME = "refuge.events"
 GROUP_NAME = "notification-service"
-CONSUMER_NAME = os.environ.get("HOSTNAME", "worker-1")
+CONSUMER_NAME = "worker-1"  # nom fixe : un nouveau pod reprend les événements de l'ancien
 
 
 def _create_client():
@@ -34,24 +34,27 @@ def _process(client, notification_service, messages):
             try:
                 event = json.loads(fields["payload"])
                 notification_service.handle_event(event)
+            except (KeyError, ValueError, TypeError, AttributeError) as error:
+                # Événement mal formé : réessayer ne servirait à rien, on l'acquitte
+                print(f"[events] événement illisible, ignoré {message_id} : {error}", flush=True)
             except Exception as error:
-                print(f"[events] événement illisible {message_id} : {error}", flush=True)
+                # Autre erreur (ex. base indisponible) : pas de XACK, on réessaiera
+                print(f"[events] échec, nouvel essai prévu {message_id} : {error}", flush=True)
+                continue
             client.xack(STREAM_NAME, GROUP_NAME, message_id)
 
 
 def consume_forever(notification_service, client_factory=_create_client):
     client = client_factory()
-    pending_checked = False
     while True:
         try:
             _create_group(client)
-            if not pending_checked:
-                # d'abord les événements reçus mais pas encore confirmés (après un arrêt)
-                pending = client.xreadgroup(GROUP_NAME, CONSUMER_NAME, {STREAM_NAME: "0"}, count=100)
-                _process(client, notification_service, pending)
-                pending_checked = True
+            # 1. les événements déjà reçus mais pas encore acquittés
+            pending = client.xreadgroup(GROUP_NAME, CONSUMER_NAME, {STREAM_NAME: "0"}, count=100)
+            _process(client, notification_service, pending)
+            # 2. les nouveaux événements (attente de 2 secondes maximum)
             messages = client.xreadgroup(
-                GROUP_NAME, CONSUMER_NAME, {STREAM_NAME: ">"}, count=10, block=5000,
+                GROUP_NAME, CONSUMER_NAME, {STREAM_NAME: ">"}, count=10, block=2000,
             )
             _process(client, notification_service, messages)
         except redis.RedisError as error:
