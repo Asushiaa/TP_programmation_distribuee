@@ -33,6 +33,7 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: POSTGRES_PASSWORD
+                  
             - name: POSTGRES_DB
               valueFrom:
                 secretKeyRef:
@@ -43,6 +44,13 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: ADOPTION_DB_PASSWORD
+
+            - name: NOTIFICATION_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: NOTIFICATION_DB_PASSWORD
+
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
           volumeMounts:
