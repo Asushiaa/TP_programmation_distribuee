@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: adoption-service
-          image: dinakerk/adoption-service:0.2.0
+          image: dinakerk/adoption-service:0.3.0
           imagePullPolicy: Always
           ports:
             - containerPort: 5001
@@ -29,6 +29,11 @@ spec:
               value: "redis"
             - name: REDIS_PORT
               value: "6379"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: ADOPTION_DATABASE_URL
           readinessProbe:
             httpGet:
               path: /

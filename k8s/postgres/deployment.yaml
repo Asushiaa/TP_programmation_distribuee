@@ -38,9 +38,16 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: POSTGRES_DB
+            - name: ADOPTION_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: ADOPTION_DB_PASSWORD
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
           volumeMounts:
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
             - name: data
               mountPath: /var/lib/postgresql/data
           readinessProbe:
@@ -64,3 +71,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: postgres-data
+        - name: init
+          configMap:
+            name: postgres-init
