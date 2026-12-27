@@ -12,3 +12,12 @@ data:
     CREATE DATABASE adoptions OWNER adoption;
     REVOKE CONNECT ON DATABASE cats FROM PUBLIC;
     SQL
+    
+  init-notifications.sh: |
+    psql -v ON_ERROR_STOP=1 -v pwd="$NOTIFICATION_DB_PASSWORD" \
+      --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+    CREATE USER notification WITH PASSWORD :'pwd';
+    CREATE DATABASE notifications OWNER notification;
+    REVOKE CONNECT ON DATABASE adoptions FROM PUBLIC;
+    REVOKE CONNECT ON DATABASE notifications FROM PUBLIC;
+    SQL

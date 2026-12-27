@@ -1,5 +1,5 @@
 from entity.notification import Notification
-from repository.notification_repository import NotificationRepository
+from repository.notification_repository import create_repository
 
 MESSAGES = {
     "adoption.requested": (
@@ -23,7 +23,7 @@ class NotFoundError(Exception):
 
 class NotificationService:
     def __init__(self, repository=None):
-        self.repository = repository or NotificationRepository()
+        self.repository = repository or create_repository()
 
     def handle_event(self, event):
         event_type = event.get("event_type")
